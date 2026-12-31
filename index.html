@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Levada</title>
+<meta name="claude:search" content="Reproductor de ensayo con acceso para alumnos para batucada con cinco ritmos: samba, funk, afro, merengue y calipso. Se elige un instrumento, se ve su parte en un tambor circular y en notación musical sobre una cuadrícula con sílabas y pulsos numerados, y se toca con la batería a la velocidad deseada, lanzando entradas y cortes. Fondo azul cobalto con manchas de color. Similar a una caja de ritmos o secuenciador.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2238c9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232238c9'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffd21f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-acceso="cargando">
+<header>
+  <button id="marca" class="marca" type="button" aria-haspopup="dialog" title="Qué significa Levada">Levada</button>
+  <nav id="ritmos" aria-label="Ritmos"></nav>
+  <div class="usuario">
+    <button id="veralumnos" type="button" hidden>Alumnos <span id="pendientes" hidden></span></button>
+    <button id="cuenta" type="button">Mi cuenta</button>
+  </div>
+</header>
+<div class="puerta">
+  <p data-puerta="cargando">Cargando…</p>
+  <section data-puerta="entrar" hidden>
+    <h1>Entra a ensayar</h1>
+    <form id="fentrar"><label>Correo<input id="ecorreo" name="correo" type="email" autocomplete="username" required></label><label>Contraseña<input id="eclave" name="clave" type="password" autocomplete="current-password" required></label>
+      <p id="avisoentrar" class="aviso-f" role="alert"></p><button type="submit" class="azul">Entrar</button></form>
+    <button id="airegistro" type="button" class="enlace">Soy alumno y es mi primera vez</button>
+    <p class="nota">¿Has olvidado la contraseña? Pídele una nueva a tu profesor.</p>
+  </section>
+  <section data-puerta="registro" hidden>
+    <h1>Pide acceso</h1>
+    <form id="fregistro"><label>Nombre y apellido<input id="rnombre" name="nombre" type="text" autocomplete="name" required></label><label>Correo<input id="rcorreo" name="correo" type="email" autocomplete="username" required></label><label>Contraseña, 8 caracteres o más<input id="rclave" name="clave" type="password" autocomplete="new-password" minlength="8" required></label>
+      <p id="avisoregistro" class="aviso-f" role="alert"></p><button type="submit" class="azul">Registrarme</button></form>
+    <button id="aentrar" type="button" class="enlace">Ya tengo cuenta</button>
+    <p class="nota">Se guardan tu nombre, tu correo y la fecha en que usas la app. Solo los ve tu profesor, que puede borrarlos cuando se lo pidas.</p>
+  </section>
+  <section data-puerta="pendiente" hidden>
+    <h1>Ya casi estás</h1>
+    <p><strong id="esperanombre"></strong>, tu profesor tiene que darte permiso. En cuanto lo haga, esta página se abrirá sola.</p>
+    <p id="esperaaviso" role="status"></p>
+    <button id="mirar" type="button" class="azul">Comprobar ahora</button>
+    <button type="button" class="enlace salir">Salir</button>
+  </section>
+  <section data-puerta="bloqueado" hidden>
+    <h1>No tienes acceso</h1>
+    <p>Tu cuenta no tiene permiso para usar Levada. Si crees que es un error, habla con tu profesor.</p>
+    <button type="button" class="enlace salir">Salir</button>
+  </section>
+  <section data-puerta="sinred" hidden>
+    <h1>Sin conexión</h1>
+    <p>No se han podido cargar los ritmos. Comprueba tu conexión.</p>
+    <button id="reintentar" type="button" class="azul">Reintentar</button>
+  </section>
+</div>
+<main>
+  <section class="escena">
+    <h1 id="titulo"></h1>
+    <p id="estado" role="status"></p>
+    <div class="tambor">
+      <svg id="tambor" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+      <button id="centro" type="button" aria-label="Tocar"></button>
+    </div>
+    <div id="secciones" class="pildoras" role="group" aria-label="Partes del ritmo"></div>
+    <div class="opciones">
+      <button id="bucle" type="button" aria-pressed="false">Repetir el corte</button>
+      <button id="sorpresa" type="button" aria-pressed="false">Cortes por sorpresa</button>
+    </div>
+  </section>
+  <section class="partes">
+    <article class="panel">
+      <div class="cabeza">
+        <h2 id="tituloparte"></h2>
+        <div id="modos" class="segmento" role="group" aria-label="Qué suena">
+          <button type="button" data-modo="todo">Todos</button>
+          <button type="button" data-modo="sinmi">Todos menos yo</button>
+          <button type="button" data-modo="solomi">Solo yo</button>
+        </div>
+      </div>
+      <div id="clave"></div>
+      <div id="cuadricula"></div>
+    </article>
+    <article class="panel">
+      <h2>La batería</h2>
+      <p class="nota">Toca un nombre para elegir tu instrumento.</p>
+      <div id="bateria"></div>
+    </article>
+  </section>
+</main>
+<footer><p>Los sonidos son provisionales. Si no suena en un iPhone, quita el modo silencio.</p></footer>
+<div class="mandos" role="group" aria-label="Reproducción">
+  <button id="tocar" type="button" class="play" aria-label="Tocar"></button>
+  <button id="menos" type="button" class="redondo" aria-label="Más lento">−</button>
+  <label class="tempo"><span><b id="bpm"></b> <button id="original" type="button">negras por minuto</button></span>
+    <input id="velocidad" type="range" min="40" max="160" step="1" aria-label="Velocidad"></label>
+  <button id="mas" type="button" class="redondo" aria-label="Más rápido">+</button>
+  <button id="metronomo" type="button" class="redondo" aria-pressed="false" aria-label="Metrónomo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5h7L19 20.5H5zM12 16l6-9"/></svg></button>
+</div>
+<dialog id="significado" aria-labelledby="sigtitulo">
+  <h2 id="sigtitulo">¿Qué significa «levada»?</h2>
+  <p>Es una palabra portuguesa que viene de «levar», llevar. En la música brasileña es el patrón o la manera de llevar un ritmo, lo que en inglés llaman «groove».</p>
+  <p>Por ejemplo, «a levada da caixa» es el toque base de la caja.</p>
+  <p>Y de eso va esta app: de aprender a llevar el ritmo.</p>
+  <button id="cerrar" type="button">Entendido</button>
+</dialog>
+<dialog id="alumnos" class="hoja" aria-labelledby="titalumnos">
+  <div class="cabeza"><h2 id="titalumnos">Alumnos</h2><button type="button" class="cerrar">Cerrar</button></div>
+  <input id="buscar" type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar alumno">
+  <p id="avisolista" role="alert"></p>
+  <div id="lista"></div>
+</dialog>
+<dialog id="micuenta" class="hoja" aria-labelledby="cuentanombre">
+  <div class="cabeza"><h2 id="cuentanombre"></h2><button type="button" class="cerrar">Cerrar</button></div>
+  <form id="fclave"><label>Contraseña actual<input id="cactual" name="actual" type="password" autocomplete="current-password" required></label><label>Contraseña nueva, 8 caracteres o más<input id="cnueva" name="nueva" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p id="avisoclave" class="aviso-f" role="status"></p><button type="submit" class="azul">Cambiar contraseña</button></form>
+  <button type="button" class="enlace salir">Cerrar sesión</button>
+</dialog>
+<script src="config.js"></script>
+<script src="sonidos.js"></script>
+<script src="glifos.js"></script>
+<script src="notacion.js"></script>
+<script src="app.js"></script>
+<script src="acceso.js"></script>
+</body>
+</html>
